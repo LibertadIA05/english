@@ -31,7 +31,10 @@ self.addEventListener('activate', e => {
 // Réseau d'abord (pour recevoir les mises à jour), cache si hors ligne.
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // L'atelier (outil de modification) n'est jamais mis en cache.
+  if (/\/(atelier[^/]*|vendor\/[^/]*)$/.test(url.pathname)) return;
   e.respondWith(
     fetch(req)
       .then(res => {
