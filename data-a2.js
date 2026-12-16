@@ -118,6 +118,46 @@ window.COURSE_A2 = [
     ]
   },
   {
+    // write: true → dans cette unité, toutes les phrases s'écrivent au clavier (pas d'étiquettes)
+    id: "a2t1", emoji: "✍️", title: "J'écris aux 3 temps", subtitle: "Présent simple, présent en -ing, passé simple", color: "#14B8A6", write: true,
+    vocab: [
+      ["every day", "tous les jours", "📅"],
+      ["usually", "d'habitude", "🔁"],
+      ["often", "souvent", "🔂"],
+      ["never", "jamais", "🚫"],
+      ["at the moment", "en ce moment", "⏳"],
+      ["Look!", "Regarde !", "👀"],
+      ["yesterday", "hier", "⏮️"],
+      ["last week", "la semaine dernière", "🗓️"],
+      ["last year", "l'année dernière", "📆"],
+      ["two days ago", "il y a deux jours", "⌛"],
+      ["always", "toujours", "♾️"],
+      ["once a week", "une fois par semaine", "1️⃣"]
+    ],
+    sentences: [
+      ["I drink tea every morning.", "Je bois du thé tous les matins.", ["Every morning I drink tea.", "I have tea every morning.", "Every morning I have tea.", "I drink tea each morning.", "Each morning I drink tea."]],
+      ["She is cooking dinner at the moment.", "Elle prépare le dîner en ce moment.", ["At the moment she is cooking dinner.", "She is making dinner at the moment.", "At the moment she is making dinner.", "She is preparing dinner at the moment.", "At the moment she is preparing dinner.", "She is cooking dinner right now.", "She is making dinner right now.", "She is preparing dinner right now.", "She is cooking dinner now.", "She is making dinner now.", "She is preparing dinner now."]],
+      ["We visited our grandparents yesterday.", "Nous avons rendu visite à nos grands-parents hier.", ["Yesterday we visited our grandparents.", "We went to see our grandparents yesterday.", "Yesterday we went to see our grandparents.", "We saw our grandparents yesterday.", "Yesterday we saw our grandparents."]],
+      ["My brother doesn't like coffee.", "Mon frère n'aime pas le café.", []],
+      ["Did you watch the match last night?", "Tu as regardé le match hier soir ?", ["Did you see the match last night?", "Did you watch the game last night?", "Did you see the game last night?", "Did you watch the match yesterday evening?", "Did you see the match yesterday evening?", "Did you watch the game yesterday evening?", "Did you see the game yesterday evening?"]],
+      ["What are you doing?", "Qu'est-ce que tu es en train de faire ?", ["What are you doing now?", "What are you doing right now?", "What are you doing at the moment?"]],
+      ["He works from home on Fridays.", "Il travaille de chez lui le vendredi.", ["On Fridays he works from home.", "He works from home on Friday.", "He works at home on Fridays.", "On Fridays he works at home.", "He works at home on Friday.", "He works from home every Friday.", "Every Friday he works from home.", "He works at home every Friday.", "Every Friday he works at home."]],
+      ["I didn't sleep well last night.", "Je n'ai pas bien dormi cette nuit.", ["Last night I didn't sleep well.", "I didn't sleep very well last night.", "Last night I didn't sleep very well.", "I slept badly last night.", "Last night I slept badly."]],
+      ["Look, it is snowing!", "Regarde, il neige !", ["It is snowing, look!"]],
+      ["They went to Spain last summer.", "Ils sont allés en Espagne l'été dernier.", ["Last summer they went to Spain.", "They travelled to Spain last summer.", "Last summer they travelled to Spain.", "They went to Spain on holiday last summer.", "Last summer they went to Spain on holiday."]]
+    ],
+    blanks: [
+      ["She ___ to work by bus every day.", "goes", ["goes", "go", "is going", "went"], "Elle va au travail en bus tous les jours.", "Habitude (every day) → présent simple. Avec she : goes (go + -es).", "Présent simple (-s à la 3e personne)"],
+      ["Shh! The baby ___ at the moment.", "is sleeping", ["is sleeping", "sleeps", "sleep", "slept"], "Chut ! Le bébé dort en ce moment.", "Action en cours (at the moment) → be + verbe en -ing : is sleeping.", "Présent simple / continu"],
+      ["We ___ a great film two days ago.", "watched", ["watched", "watch", "are watching", "watches"], "Nous avons regardé un super film il y a deux jours.", "Moment passé et terminé (two days ago) → passé simple. Verbe régulier : watch + -ed.", "Passé simple régulier"],
+      ["___ your brother live in London?", "Does", ["Does", "Do", "Is", "Did"], "Est-ce que ton frère habite à Londres ?", "Question au présent simple avec he / she / it : Does + sujet + verbe à la base.", "Questions avec do / does"],
+      ["Yesterday I ___ a long letter to my friend.", "wrote", ["wrote", "write", "writed", "am writing"], "Hier, j'ai écrit une longue lettre à mon ami.", "write est irrégulier : au passé, on dit wrote.", "Passé simple irrégulier"],
+      ["I ___ meat, I'm vegetarian.", "don't eat", ["don't eat", "am not eating", "doesn't eat", "didn't eat"], "Je ne mange pas de viande, je suis végétarien.", "Une vérité générale → présent simple. Négation avec I : don't + verbe.", "Présent simple / continu"],
+      ["Look! The children ___ in the garden.", "are playing", ["are playing", "play", "is playing", "played"], "Regarde ! Les enfants jouent dans le jardin.", "Look! → l'action se passe sous nos yeux : are + verbe en -ing (avec un pluriel : are).", "Présent simple / continu"],
+      ["We ___ to the cinema last weekend.", "didn't go", ["didn't go", "didn't went", "don't go", "weren't go"], "Nous ne sommes pas allés au cinéma le week-end dernier.", "Négation au passé : didn't + verbe à la base (go, jamais went).", "Passé simple : question et négation"]
+    ]
+  },
+  {
     id: "a2u3", emoji: "🩺", title: "Chez le médecin", subtitle: "Le corps, les symptômes, la pharmacie", color: "#A855F7",
     vocab: [
       ["doctor", "médecin", "🩺"],

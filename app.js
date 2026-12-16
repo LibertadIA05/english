@@ -41,7 +41,8 @@
     'forbidden': ['banned', 'prohibited', 'not allowed'], 'boarding pass': ['boarding card'],
     'connecting flight': ['connection'], 'fit': ['in shape'], 'exhausted': ['worn out'], 'nap': ['siesta'],
     'social media': ['social networks'], 'internship': ['work placement', 'placement'], 'to hire': ['to employ'],
-    'to get on with': ['to get along with'], 'to break up': ['to split up'], 'to keep in touch': ['to stay in touch']
+    'to get on with': ['to get along with'], 'to break up': ['to split up'], 'to keep in touch': ['to stay in touch'],
+    'at the moment': ['right now', 'currently'], 'usually': ['normally', 'generally'], 'Look!': ['look']
   };
 
   const LEVEL_DEFS = [
@@ -59,7 +60,7 @@
     const level = { id: L.id, name: L.name, title: L.title, index: lv, units: [] };
     L.data.forEach((u, k) => {
       const ui = UNITS.length;
-      const unit = { id: u.id, index: ui, level: lv, num: k, emoji: u.emoji, title: u.title, subtitle: u.subtitle, color: u.color, v: [], s: [], b: [] };
+      const unit = { id: u.id, index: ui, level: lv, num: k, emoji: u.emoji, title: u.title, subtitle: u.subtitle, color: u.color, write: !!u.write, v: [], s: [], b: [] };
       u.vocab.forEach(([en, fr, emoji], i) => {
         const it = { id: `${u.id}.v${i}`, kind: 'v', unit: ui, en, fr, emoji, alts: VOCAB_ALTS[en] || [] };
         ITEMS[it.id] = it; unit.v.push(it);
@@ -508,7 +509,8 @@
   const curLevel = () => Math.max(0, LEVELS.findIndex(L => L.id === S.level));
   const levelLessons = lv => LESSONS.filter(l => l.level === lv);
   const levelComplete = lv => levelLessons(lv).every(l => S.done[l.key]);
-  const levelUnlocked = lv => lv === 0 || !!S.unlocked[LEVELS[lv].id] || levelComplete(lv - 1);
+  // Un niveau déjà commencé reste ouvert, même si une unité est ajoutée plus tard au niveau précédent
+  const levelUnlocked = lv => lv === 0 || !!S.unlocked[LEVELS[lv].id] || levelComplete(lv - 1) || levelLessons(lv).some(l => S.done[l.key]);
   const nextLesson = lv => LESSONS.find(l => l.level === (lv == null ? curLevel() : lv) && !S.done[l.key]) || null;
   function isUnlocked(l) {
     if (S.done[l.key]) return true;
@@ -644,7 +646,9 @@
       const b = u.b.slice((li - 2) * half, (li - 2) * half + half);
       const P = it => ({ t: 'pick', item: it, dir: 'en2fr' });
       // Plus le niveau monte, plus on écrit soi-même au lieu d'assembler des étiquettes
-      const prod = (it, k) => ({ t: D === 0 || (D === 1 && k % 2 === 0) || (D === 2 && k % 3 === 1) ? 'build' : 'type', item: it });
+      // Unités « write » : toutes les phrases s'écrivent au clavier, sans étiquettes
+      const prod = (it, k) => ({ t: !u.write && (D === 0 || (D === 1 && k % 2 === 0) || (D === 2 && k % 3 === 1)) ? 'build' : 'type', item: it });
+      const LB = it => ({ t: u.write ? 'listen_type' : 'listen_build', item: it });
       const BL = it => (it ? [{ t: 'blank', item: it }] : []);
       seq.push(P(s[0]), P(s[1]), prod(s[0], 0), P(s[2]), prod(s[1], 1), ...BL(b[0]), P(s[3]), prod(s[2], 2),
         P(s[4]), prod(s[3], 3), ...BL(b[1]), prod(s[4], 4), ...b.slice(2).map(it => ({ t: 'blank', item: it })));
@@ -652,8 +656,8 @@
       const sp = { t: 'speak', item: pick1(short.slice(0, 3)) };
       if (li === 2) {
         seq.push(...[
-          [{ t: 'listen_build', item: pick1(s) }, sp],
-          [{ t: 'listen_build', item: short[3] }, { t: 'listen_type', item: short[0] }, sp],
+          [LB(pick1(s)), sp],
+          [LB(short[3]), { t: 'listen_type', item: short[0] }, sp],
           [{ t: 'listen_type', item: short[0] }, { t: 'listen_type', item: short[1] }, sp]
         ][D]);
       } else {
@@ -666,7 +670,7 @@
   }
 
   function exForItem(it, strong) {
-    const hard = strong || UNITS[it.unit].level >= 2;
+    const hard = strong || UNITS[it.unit].level >= 2 || UNITS[it.unit].write;
     if (it.kind === 'v') return hard
       ? pick1([{ t: 'type', item: it }, { t: 'listen_pick', item: it }])
       : pick1([{ t: 'pick', item: it, dir: 'fr2en' }, { t: 'pick', item: it, dir: 'en2fr' }, { t: 'listen_pick', item: it }]);

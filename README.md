@@ -2,9 +2,9 @@
 
 App web (mobile d'abord) pour apprendre l'anglais du niveau A1 au B1, façon jeu.
 
-- 3 niveaux, 30 unités, 120 leçons d'environ 5 minutes.
+- 3 niveaux, 32 unités, 128 leçons d'environ 5 minutes.
   - **A1 Débutant** : se présenter, nombres, famille, restaurant, heure, courses, voyage, directions, loisirs, météo.
-  - **A2 Élémentaire** : passé, travail, santé, maison, vêtements, projets, comparaisons, téléphone, invitations, émotions.
+  - **A2 Élémentaire** : pièges du niveau A1, passé, travail, « J'écris aux 3 temps » (phrases à écrire au présent simple, au présent en -ing et au passé simple, sans étiquettes), santé, maison, vêtements, projets, comparaisons, téléphone, invitations, émotions.
   - **B1 Intermédiaire** : expériences (present perfect), entretien d'embauche, opinions, réclamations, conseils et obligations, conditionnel, imprévus en voyage, bien-être, actualité, relations.
 - La difficulté monte avec le niveau : plus de phrases à écrire soi-même, plus de dictées, plus d'étiquettes pièges.
 - Test d'entrée (20 questions, 80 %) pour débloquer un niveau sans refaire le précédent.
