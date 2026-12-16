@@ -2,6 +2,7 @@
 // vocab :     [anglais, français, emoji]
 // sentences : [anglais, français, [autres réponses anglaises acceptées]]
 // blanks :    [phrase avec ___, bonne réponse, [options], traduction, astuce si erreur, point de grammaire]
+// traps :     (facultatif) mots pièges ajoutés aux étiquettes des phrases à construire
 
 window.COURSE_A2 = [
   {
@@ -155,6 +156,87 @@ window.COURSE_A2 = [
       ["I ___ meat, I'm vegetarian.", "don't eat", ["don't eat", "am not eating", "doesn't eat", "didn't eat"], "Je ne mange pas de viande, je suis végétarien.", "Une vérité générale → présent simple. Négation avec I : don't + verbe.", "Présent simple / continu"],
       ["Look! The children ___ in the garden.", "are playing", ["are playing", "play", "is playing", "played"], "Regarde ! Les enfants jouent dans le jardin.", "Look! → l'action se passe sous nos yeux : are + verbe en -ing (avec un pluriel : are).", "Présent simple / continu"],
       ["We ___ to the cinema last weekend.", "didn't go", ["didn't go", "didn't went", "don't go", "weren't go"], "Nous ne sommes pas allés au cinéma le week-end dernier.", "Négation au passé : didn't + verbe à la base (go, jamais went).", "Passé simple : question et négation"]
+    ]
+  },
+  {
+    // Module spécial : le passé des verbes irréguliers (traps → étiquettes pièges)
+    id: "a2v1", emoji: "🔀", title: "Verbes irréguliers · 1", subtitle: "Le passé des 12 verbes les plus courants", color: "#E11D74",
+    traps: ["go", "have", "do", "see", "eat", "drink", "make", "take", "get", "come", "buy", "say", "goed", "eated", "buyed", "seen"],
+    vocab: [
+      ["went", "passé de go (aller)", "🚶"],
+      ["had", "passé de have (avoir)", "🎒"],
+      ["did", "passé de do (faire)", "✅"],
+      ["saw", "passé de see (voir)", "👀"],
+      ["ate", "passé de eat (manger)", "🍝"],
+      ["drank", "passé de drink (boire)", "🥤"],
+      ["made", "passé de make (fabriquer, préparer)", "🍰"],
+      ["took", "passé de take (prendre)", "📸"],
+      ["got", "passé de get (obtenir, recevoir)", "📬"],
+      ["came", "passé de come (venir)", "🏃"],
+      ["bought", "passé de buy (acheter)", "🛍️"],
+      ["said", "passé de say (dire)", "💬"]
+    ],
+    sentences: [
+      ["I went to the cinema yesterday.", "Je suis allé au cinéma hier.", ["Yesterday I went to the cinema.", "I went to the movies yesterday.", "Yesterday I went to the movies."]],
+      ["We had a great holiday in Italy.", "Nous avons passé de super vacances en Italie.", ["We had a great vacation in Italy.", "We had a fantastic holiday in Italy.", "We had a wonderful holiday in Italy."]],
+      ["She saw her friends last weekend.", "Elle a vu ses amis le week-end dernier.", ["Last weekend she saw her friends."]],
+      ["What did you eat for lunch?", "Qu'est-ce que tu as mangé à midi ?", ["What did you have for lunch?"]],
+      ["I drank too much coffee this morning.", "J'ai bu trop de café ce matin.", ["This morning I drank too much coffee."]],
+      ["He made a cake for my birthday.", "Il a fait un gâteau pour mon anniversaire.", ["He baked a cake for my birthday.", "He made me a cake for my birthday.", "He baked me a cake for my birthday."]],
+      ["We took the train to Paris.", "Nous avons pris le train pour Paris.", []],
+      ["I got a message from my sister.", "J'ai reçu un message de ma sœur.", ["I received a message from my sister.", "I got a text from my sister."]],
+      ["They came to our house on Sunday.", "Ils sont venus chez nous dimanche.", ["They came to our house last Sunday.", "They came to our place on Sunday.", "On Sunday they came to our house."]],
+      ["He said nothing.", "Il n'a rien dit.", ["He didn't say anything."]]
+    ],
+    blanks: [
+      ["Yesterday I ___ to the market.", "went", ["went", "go", "goed", "gone"], "Hier, je suis allé au marché.", "go → went : au passé, go change complètement.", "Passé simple irrégulier"],
+      ["We ___ a lot of fun last night.", "had", ["had", "have", "haved", "has"], "On s'est beaucoup amusés hier soir.", "have → had, à toutes les personnes.", "Passé simple irrégulier"],
+      ["I ___ my homework yesterday evening.", "did", ["did", "done", "doed", "do"], "J'ai fait mes devoirs hier soir.", "do → did. (done, c'est le participe : I have done.)", "Passé simple irrégulier"],
+      ["She ___ a famous actor in the street.", "saw", ["saw", "seen", "seed", "see"], "Elle a vu un acteur célèbre dans la rue.", "see → saw. (seen, c'est le participe : I have seen.)", "Passé simple irrégulier"],
+      ["Did you ___ the pizza?", "eat", ["eat", "ate", "eaten", "eated"], "Tu as mangé la pizza ?", "Après did, le verbe reste à la base : Did you eat (jamais did you ate).", "Passé simple : question et négation"],
+      ["He didn't ___ the bus this morning.", "take", ["take", "took", "taken", "taked"], "Il n'a pas pris le bus ce matin.", "Après didn't, le verbe reste à la base : didn't take.", "Passé simple : question et négation"],
+      ["My parents ___ to see me last month.", "came", ["came", "come", "comed", "coming"], "Mes parents sont venus me voir le mois dernier.", "come → came.", "Passé simple irrégulier"],
+      ["I ___ new shoes last Saturday.", "bought", ["bought", "buyed", "brought", "buy"], "J'ai acheté de nouvelles chaussures samedi dernier.", "buy → bought. Attention : brought est le passé de bring (apporter).", "Passé simple irrégulier"]
+    ]
+  },
+  {
+    id: "a2v2", emoji: "🔁", title: "Verbes irréguliers · 2", subtitle: "Penser, dire, trouver, partir…", color: "#7C3AED",
+    traps: ["think", "tell", "find", "leave", "write", "speak", "know", "sleep", "meet", "feel", "begin", "lose", "thinked", "leaved", "sleeped", "knowed"],
+    vocab: [
+      ["thought", "passé de think (penser)", "💭"],
+      ["told", "passé de tell (raconter, dire à quelqu'un)", "🗣️"],
+      ["found", "passé de find (trouver)", "🔍"],
+      ["left", "passé de leave (partir, laisser)", "🚪"],
+      ["wrote", "passé de write (écrire)", "✍️"],
+      ["spoke", "passé de speak (parler)", "🎙️"],
+      ["knew", "passé de know (savoir, connaître)", "🧠"],
+      ["slept", "passé de sleep (dormir)", "😴"],
+      ["met", "passé de meet (rencontrer)", "🤝"],
+      ["felt", "passé de feel (se sentir)", "💗"],
+      ["began", "passé de begin (commencer)", "🏁"],
+      ["lost", "passé de lose (perdre)", "🔑"]
+    ],
+    sentences: [
+      ["I thought it was a good idea.", "Je pensais que c'était une bonne idée.", ["I thought that it was a good idea."]],
+      ["She told me a funny story.", "Elle m'a raconté une histoire drôle.", ["She told me a funny joke."]],
+      ["We found a nice hotel near the beach.", "Nous avons trouvé un bel hôtel près de la plage.", ["We found a good hotel near the beach.", "We found a nice hotel close to the beach.", "We found a good hotel close to the beach."]],
+      ["The train left at six o'clock.", "Le train est parti à six heures.", ["The train left at six."]],
+      ["I wrote an email to my boss.", "J'ai écrit un e-mail à mon patron.", ["I wrote my boss an email."]],
+      ["He spoke very slowly.", "Il a parlé très lentement.", []],
+      ["I knew the answer.", "Je connaissais la réponse.", []],
+      ["The baby slept all night.", "Le bébé a dormi toute la nuit.", ["The baby slept through the night."]],
+      ["We met at a party five years ago.", "Nous nous sommes rencontrés à une fête il y a cinq ans.", ["Five years ago we met at a party."]],
+      ["I lost my keys this morning.", "J'ai perdu mes clés ce matin.", ["This morning I lost my keys."]]
+    ],
+    blanks: [
+      ["I ___ very tired yesterday.", "felt", ["felt", "feeled", "feel", "fell"], "Je me sentais très fatigué hier.", "feel → felt. Attention : fell est le passé de fall (tomber).", "Passé simple irrégulier"],
+      ["The film ___ at nine o'clock.", "began", ["began", "begun", "beginned", "begin"], "Le film a commencé à neuf heures.", "begin → began. (begun, c'est le participe : it has begun.)", "Passé simple irrégulier"],
+      ["He ___ me the truth.", "told", ["told", "telled", "said", "tell"], "Il m'a dit la vérité.", "tell → told. On dit tell someone something ; say n'est jamais suivi directement d'une personne.", "Passé simple irrégulier"],
+      ["I ___ you were on holiday.", "thought", ["thought", "thinked", "thinks", "taught"], "Je pensais que tu étais en vacances.", "think → thought. Attention : taught est le passé de teach (enseigner).", "Passé simple irrégulier"],
+      ["She ___ her phone on the bus.", "left", ["left", "leaved", "leave", "lived"], "Elle a laissé son téléphone dans le bus.", "leave → left (partir, laisser).", "Passé simple irrégulier"],
+      ["Did you ___ him at the station?", "meet", ["meet", "met", "meeted", "meets"], "Tu l'as retrouvé à la gare ?", "Après did, le verbe reste à la base : Did you meet (jamais did you met).", "Passé simple : question et négation"],
+      ["We didn't ___ the way to the hotel.", "find", ["find", "found", "finded", "founded"], "Nous n'avons pas trouvé le chemin de l'hôtel.", "Après didn't, le verbe reste à la base : didn't find.", "Passé simple : question et négation"],
+      ["My grandfather ___ three languages.", "spoke", ["spoke", "speaked", "spoken", "speak"], "Mon grand-père parlait trois langues.", "speak → spoke. (spoken, c'est le participe : I have spoken.)", "Passé simple irrégulier"]
     ]
   },
   {

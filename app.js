@@ -60,7 +60,7 @@
     const level = { id: L.id, name: L.name, title: L.title, index: lv, units: [] };
     L.data.forEach((u, k) => {
       const ui = UNITS.length;
-      const unit = { id: u.id, index: ui, level: lv, num: k, emoji: u.emoji, title: u.title, subtitle: u.subtitle, color: u.color, write: !!u.write, v: [], s: [], b: [] };
+      const unit = { id: u.id, index: ui, level: lv, num: k, emoji: u.emoji, title: u.title, subtitle: u.subtitle, color: u.color, write: !!u.write, traps: Array.isArray(u.traps) ? u.traps : [], v: [], s: [], b: [] };
       u.vocab.forEach(([en, fr, emoji], i) => {
         const it = { id: `${u.id}.v${i}`, kind: 'v', unit: ui, en, fr, emoji, alts: VOCAB_ALTS[en] || [] };
         ITEMS[it.id] = it; unit.v.push(it);
@@ -135,6 +135,11 @@
   Object.values(ITEMS).forEach(it => {
     [it.en].concat(it.alts || [], it.options || []).forEach(t => norm(t).split(' ').forEach(w => w && KNOWN.add(w)));
   });
+
+  // Une phrase à trous qu'on doit écrire en entier accepte les mêmes variantes que la phrase identique du cours
+  const SENT_BY_KEY = {};
+  Object.values(ITEMS).forEach(it => { if (it.kind === 's') SENT_BY_KEY[norm(it.en)] = it; });
+  Object.values(ITEMS).forEach(it => { if (it.kind === 'b' && SENT_BY_KEY[norm(it.en)]) it.alts = SENT_BY_KEY[norm(it.en)].alts; });
 
   function lev(a, b) {
     const m = a.length, n = b.length;
@@ -295,13 +300,30 @@
     if (inReview) r.m = false;
     if (r.b === 0 || r.due <= now || (inReview && wasMistake)) {
       r.b = Math.min(r.b + 1, SRS_DAYS.length - 1);
-      r.due = now + SRS_DAYS[r.b] * DAY_MS;
+      // Disponible dès le matin du jour prévu (et non à l'heure exacte de la réponse)
+      r.due = tomorrowMs() + (SRS_DAYS[r.b] - 1) * DAY_MS;
     }
   }
-  function srsWrong(id) { const r = rec(id); r.w++; r.m = true; r.b = 0; r.due = Date.now(); }
+  // Une erreur revient en révision à partir du lendemain (pas 2 minutes après, quand on s'en souvient encore)
+  const tomorrowMs = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d.getTime(); };
+  function srsWrong(id) { const r = rec(id); r.w++; r.m = true; r.b = 0; r.due = tomorrowMs(); }
   function dueIds() {
     const now = Date.now();
-    return Object.keys(S.items).filter(id => ITEMS[id] && (S.items[id].m || (S.items[id].b >= 1 && S.items[id].due <= now)));
+    return Object.keys(S.items).filter(id => ITEMS[id] && (S.items[id].m || S.items[id].b >= 1) && S.items[id].due <= now);
+  }
+  // Révisions du jour : une petite dose quotidienne plutôt qu'une pile de plusieurs centaines
+  const REVIEW_DAILY = 10;
+  const reviewLeft = () => Math.max(0, REVIEW_DAILY - ((S.days[today()] || {}).rv || 0));
+  function reviewBatch(n) {
+    const keys = new Set(), out = [];
+    const ids = dueIds().sort((a, b) => (S.items[b].m - S.items[a].m) || (S.items[a].due - S.items[b].due));
+    for (const id of ids) {
+      if (out.length >= n) break;
+      const k = norm(ITEMS[id].en);
+      if (keys.has(k)) continue;
+      keys.add(k); out.push(id);
+    }
+    return out;
   }
   const hasLearned = () => Object.keys(S.items).some(id => ITEMS[id] && (S.items[id].c > 0 || S.items[id].m));
 
@@ -531,7 +553,8 @@
   function renderHome() {
     const lv = curLevel(), L = LEVELS[lv], unl = levelUnlocked(lv);
     const nl = unl ? nextLesson(lv) : null;
-    const due = dueIds();
+    const left = reviewLeft(), anyDue = dueIds().length > 0;
+    const due = left ? reviewBatch(left) : [];
     const mist = due.filter(id => S.items[id].m).length;
     const learned = hasLearned();
     let h = topbar() + '<main class="scroll">';
@@ -572,8 +595,9 @@
     let sub;
     if (due.length) {
       const rest = due.length - mist;
-      sub = mist && rest ? `${plural(mist, 'erreur')} · ${rest} à revoir` : mist ? `${plural(mist, 'erreur')} à corriger` : `${rest} à revoir aujourd'hui`;
-    } else sub = learned ? "Rien d'urgent : entraînement libre" : 'Disponible après ta première leçon';
+      sub = mist && rest ? `${plural(mist, 'erreur')} · ${rest} à revoir` : mist ? `${plural(mist, 'erreur')} à corriger aujourd'hui` : `${rest} à revoir aujourd'hui`;
+    } else if (!left && anyDue) sub = "✓ Fait pour aujourd'hui · la suite demain";
+    else sub = learned ? "Rien d'urgent : entraînement libre" : 'Disponible après ta première leçon';
     h += `<section class="card review-card">
       <div style="font-size:30px" aria-hidden="true">🔁</div>
       <div class="txt"><b>Réviser mes erreurs</b><small>${sub}</small></div>
@@ -641,43 +665,74 @@
       ];
       seq.push({ t: 'match', items: r.slice(0, 5) }, ...shuffle(tails[D]));
     } else {
+      // Chaque phrase n'apparaît qu'une seule fois dans la leçon, sous une seule forme
       const s = u.s.slice((li - 2) * 5, (li - 2) * 5 + 5);
       const half = Math.ceil(u.b.length / 2);
-      const b = u.b.slice((li - 2) * half, (li - 2) * half + half);
-      const P = it => ({ t: 'pick', item: it, dir: 'en2fr' });
+      const own = u.b.slice((li - 2) * half, (li - 2) * half + half);
+      const used = new Set();
+      const fresh = it => { const k = norm(it.en); if (used.has(k)) return false; used.add(k); return true; };
+      const takeFresh = (list, n) => { const out = []; for (const it of list) { if (out.length >= n) break; if (fresh(it)) out.push(it); } return out; };
+      s.forEach(fresh);
+      // Phrases à trous : celles de la leçon, sinon d'autres de l'unité ou des unités précédentes du niveau
+      const before = UNITS.filter(x => x.level === u.level && x.index < ui).reverse();
+      const b = takeFresh(own.concat(u.b.filter(x => !own.includes(x)), ...before.map(x => x.b)), own.length);
       // Plus le niveau monte, plus on écrit soi-même au lieu d'assembler des étiquettes
       // Unités « write » : toutes les phrases s'écrivent au clavier, sans étiquettes
-      const prod = (it, k) => ({ t: !u.write && (D === 0 || (D === 1 && k % 2 === 0) || (D === 2 && k % 3 === 1)) ? 'build' : 'type', item: it });
+      const BU = it => ({ t: u.write ? 'type' : 'build', item: it });
+      const TY = it => ({ t: 'type', item: it });
       const LB = it => ({ t: u.write ? 'listen_type' : 'listen_build', item: it });
+      const LT = it => ({ t: 'listen_type', item: it });
+      // La plus courte à l'écoute, la plus longue en compréhension, les autres à construire ou écrire
+      const bySize = s.slice().sort((a, c) => wc(a.en) - wc(c.en));
+      const mid = [[BU, BU, BU], [BU, TY, BU], [TY, BU, TY]][D];
+      const form = new Map();
+      bySize.forEach((it, k) => form.set(it, k === 0 ? (D === 2 ? LT : LB)
+        : k === bySize.length - 1 ? (x => ({ t: 'pick', item: x, dir: 'en2fr' })) : mid[(k - 1) % 3]));
       const BL = it => (it ? [{ t: 'blank', item: it }] : []);
-      seq.push(P(s[0]), P(s[1]), prod(s[0], 0), P(s[2]), prod(s[1], 1), ...BL(b[0]), P(s[3]), prod(s[2], 2),
-        P(s[4]), prod(s[3], 3), ...BL(b[1]), prod(s[4], 4), ...b.slice(2).map(it => ({ t: 'blank', item: it })));
-      const short = s.slice().sort((a, c) => wc(a.en) - wc(c.en));
-      const sp = { t: 'speak', item: pick1(short.slice(0, 3)) };
-      if (li === 2) {
-        seq.push(...[
-          [LB(pick1(s)), sp],
-          [LB(short[3]), { t: 'listen_type', item: short[0] }, sp],
-          [{ t: 'listen_type', item: short[0] }, { t: 'listen_type', item: short[1] }, sp]
-        ][D]);
-      } else {
-        seq.push({ t: 'type', item: short[0] }, { t: 'listen_type', item: short[1] }, sp);
-        if (D === 2) seq.push({ t: 'listen_type', item: short[2] });
-        seq.push({ t: 'match', items: sample(u.v, 5) });
-      }
+      s.forEach((it, k) => {
+        seq.push(form.get(it)(it));
+        if (k === 1) seq.push(...BL(b[0]));
+        if (k === 3) seq.push(...BL(b[1]));
+      });
+      seq.push(...b.slice(2).map(it => ({ t: 'blank', item: it })));
+      // Pour finir : des phrases des leçons précédentes (jamais celles de cette leçon), déjà vues en priorité
+      const plan = li === 2 ? [[LB, BU, LB], [LB, TY, LT], [LT, TY, LT]][D] : (D === 2 ? [TY, LT, TY, LT] : [TY, LT, BU]);
+      const seen = it => (S.items[it.id] && S.items[it.id].c > 0 ? 1 : 0);
+      const prev = u.s.slice(0, (li - 2) * 5).concat(...UNITS.filter(x => x.index < ui).slice(-3).reverse().map(x => x.s));
+      const r = takeFresh(shuffle(prev).sort((a, c) => seen(c) - seen(a)), plan.length + 1)
+        .sort((a, c) => wc(a.en) - wc(c.en));
+      r.slice(1).forEach((it, k) => seq.push(plan[k](it)));
+      if (r.length) seq.push({ t: 'speak', item: r[0] });
+      const mv = u.v.filter(v => !used.has(norm(v.en)));
+      if ((li === 3 || r.length < 3) && mv.length >= 4) seq.push({ t: 'match', items: sample(mv, 5) });
     }
     return seq;
   }
 
+  // Les différentes formes d'exercice possibles pour un mot, une phrase ou une phrase à trous
+  function formatsFor(it, hard) {
+    const P = dir => ({ t: 'pick', item: it, dir }), X = t => ({ t, item: it });
+    if (it.kind === 'v') return hard ? [X('type'), X('listen_pick'), P('fr2en')] : [P('fr2en'), P('en2fr'), X('listen_pick')];
+    if (it.kind === 's') return hard ? [X('type'), X('listen_type'), X('listen_build')] : [X('build'), X('listen_build'), P('en2fr')];
+    return hard ? [X('blank'), X('type'), X('listen_type')] : [X('blank'), X('build')];
+  }
+  const fmtKey = ex => ex.t + (ex.dir ? ':' + ex.dir : '');
+  const isHard = it => UNITS[it.unit].level >= 2 || UNITS[it.unit].write;
+
+  // On évite la forme vue la dernière fois pour cet élément : il faut savoir la réponse, pas s'en souvenir
   function exForItem(it, strong) {
-    const hard = strong || UNITS[it.unit].level >= 2 || UNITS[it.unit].write;
-    if (it.kind === 'v') return hard
-      ? pick1([{ t: 'type', item: it }, { t: 'listen_pick', item: it }])
-      : pick1([{ t: 'pick', item: it, dir: 'fr2en' }, { t: 'pick', item: it, dir: 'en2fr' }, { t: 'listen_pick', item: it }]);
-    if (it.kind === 's') return hard
-      ? pick1([{ t: 'type', item: it }, { t: 'listen_type', item: it }, { t: 'listen_build', item: it }])
-      : pick1([{ t: 'build', item: it }, { t: 'listen_build', item: it }]);
-    return { t: 'blank', item: it };
+    const all = formatsFor(it, strong || isHard(it));
+    const last = S.items[it.id] && S.items[it.id].f;
+    const other = all.filter(f => fmtKey(adapt(f)) !== last);
+    return pick1(other.length ? other : all);
+  }
+
+  // Une erreur revient en fin de séance sous une autre forme
+  function otherFormat(ex) {
+    const it = ex.item;
+    if (!it || ['intro', 'match', 'speak'].includes(ex.t)) return ex;
+    const opts = formatsFor(it, isHard(it)).filter(f => fmtKey(adapt(f)) !== fmtKey(ex));
+    return opts.length ? Object.assign({ tries: ex.tries }, pick1(opts)) : ex;
   }
 
   function distinctVocab(list) {
@@ -691,17 +746,24 @@
 
   function sessionFrom(ids) {
     const seq = shuffle(ids).map(id => exForItem(ITEMS[id], S.items[id] && S.items[id].b >= 2 && !S.items[id].m));
-    const vocab = distinctVocab(ids.map(id => ITEMS[id]).filter(it => it.kind === 'v'));
-    if (vocab.length >= 4) seq.splice(Math.floor(seq.length / 2), 0, { t: 'match', items: sample(vocab, 5) });
+    // Paires : d'autres mots déjà appris, pour ne pas revoir deux fois le même mot dans la séance
+    const inSession = new Set(ids.map(id => norm(ITEMS[id].en)));
+    const vocab = distinctVocab(shuffle(Object.keys(S.items).map(id => ITEMS[id])
+      .filter(it => it && it.kind === 'v' && S.items[it.id].c > 0 && !inSession.has(norm(it.en)))));
+    if (ids.filter(id => ITEMS[id].kind === 'v').length >= 4 && vocab.length >= 4) seq.splice(Math.floor(seq.length / 2), 0, { t: 'match', items: vocab.slice(0, 5) });
     return seq;
   }
 
   function genReview() {
-    let ids = dueIds().sort((a, b) => (S.items[b].m - S.items[a].m) || (S.items[a].due - S.items[b].due)).slice(0, 12);
-    if (ids.length < 8) {
+    let ids = reviewBatch(reviewLeft() || REVIEW_DAILY);
+    if (ids.length < 4) {
+      // Rien (ou presque) à revoir : entraînement libre sur ce qui a été vu il y a le plus longtemps
+      const keys = new Set(ids.map(id => norm(ITEMS[id].en)));
+      const lastSeen = id => S.items[id].due - SRS_DAYS[S.items[id].b] * DAY_MS;
       const extra = Object.keys(S.items)
-        .filter(id => ITEMS[id] && S.items[id].c > 0 && !ids.includes(id))
-        .sort((a, b) => (S.items[a].b - S.items[b].b) || (S.items[a].due - S.items[b].due))
+        .filter(id => ITEMS[id] && S.items[id].c > 0 && !S.items[id].m && !ids.includes(id))
+        .sort((a, b) => lastSeen(a) - lastSeen(b))
+        .filter(id => { const k = norm(ITEMS[id].en); if (keys.has(k)) return false; keys.add(k); return true; })
         .slice(0, 8 - ids.length);
       ids = ids.concat(extra);
     }
@@ -715,7 +777,10 @@
       .sort((a, b) => (S.items[b].m - S.items[a].m) || ((S.items[b].w - S.items[b].c * 0.25) - (S.items[a].w - S.items[a].c * 0.25)))
       .slice(0, n || 12);
   }
-  function genWeak() { return sessionFrom(weakIds(12)); }
+  function genWeak() {
+    const keys = new Set();
+    return sessionFrom(weakIds(40).filter(id => { const k = norm(ITEMS[id].en); if (keys.has(k)) return false; keys.add(k); return true; }).slice(0, 12));
+  }
 
   // Test d'entrée d'un niveau : 20 questions sur le niveau précédent
   function genTest(lv) {
@@ -759,6 +824,7 @@
       pool.add(i === 0 && w !== 'I' && !/^I'/.test(w) ? w.toLowerCase() : w);
     }));
     u.v.forEach(v => { if (!v.en.includes(' ')) pool.add(v.en); });
+    u.traps.forEach(w => pool.add(w));
     const seen = new Set();
     const cand = [...pool].filter(w => { const k = low(w); if (have.has(k) || seen.has(k)) return false; seen.add(k); return true; });
     return sample(cand, n);
@@ -774,8 +840,9 @@
   }
   function startReview() {
     const seq = genReview();
-    if (!seq.length) { toast("Fais d'abord une leçon 🙂"); return; }
-    startRun({ kind: 'review', seq });
+    if (!seq.length) { toast(hasLearned() ? 'Tes erreurs du jour reviendront demain 🙂' : "Fais d'abord une leçon 🙂"); return; }
+    // Seule la révision du jour compte dans la dose quotidienne (pas les séances bonus ni « Mes points faibles »)
+    startRun({ kind: 'review', seq, daily: reviewLeft() > 0 });
   }
   function startWeak() {
     const seq = genWeak();
@@ -880,6 +947,10 @@
   function grade(res) {
     const ex = R.cur, inReview = R.kind === 'review';
     R.state = 'feedback';
+    if (ex.item && !res.noSrs) {
+      rec(ex.item.id).f = fmtKey(ex);
+      if (R.daily && !ex.tries) { const d = dayRec(today()); d.rv = (d.rv || 0) + 1; }
+    }
     if (!res.counted) R.tot++;
     if (res.ok) {
       if (!res.counted) R.ok++;
@@ -891,7 +962,7 @@
       if (ex.item && !res.noSrs) { srsWrong(ex.item.id); logMistake(ex, res.given); }
       ex.tries = (ex.tries || 0) + 1;
       res.requeued = ex.tries < 2 && R.kind !== 'test';
-      if (res.requeued) R.queue.push(ex); else R.done++;
+      if (res.requeued) R.queue.push(otherFormat(ex)); else R.done++;
       Sfx.bad(); vibe([40, 60, 40]);
     }
     save();
@@ -922,7 +993,7 @@
       lines.push(`<p>Bonne réponse : <span class="ans">${esc(res.correct)}</span></p>`);
       if (res.meaning) lines.push(`<p class="muted">Sens : ${esc(res.meaning)}</p>`);
       if (res.note) lines.push(`<p class="muted">💡 ${esc(res.note)}</p>`);
-      if (res.requeued) lines.push('<p class="muted">Tu la reverras en fin de leçon.</p>');
+      if (res.requeued) lines.push('<p class="muted">Tu la reverras en fin de séance sous une autre forme, puis en révision dès demain.</p>');
     }
     return { ok: res.ok, title, lines, speak: res.sayAfter && canListen() ? res.sayAfter : null };
   }
@@ -983,7 +1054,7 @@
     const msgs = [];
     if (o.kind === 'test') {
       const T = LEVELS[o.testLevel];
-      msgs.push(o.passed ? `🔓 Niveau <b>${T.name}</b> débloqué !` : `Il faut 80 % pour débloquer le niveau ${T.name}. Tes erreurs t'attendent dans « Réviser mes erreurs ».`);
+      msgs.push(o.passed ? `🔓 Niveau <b>${T.name}</b> débloqué !` : `Il faut 80 % pour débloquer le niveau ${T.name}. Tes erreurs t'attendront dès demain dans « Réviser mes erreurs ».`);
     }
     if (o.extended) msgs.push(`🔥 Série : <b>${plural(S.streak.count, 'jour')}</b>${S.streak.count > 1 ? ', continue comme ça !' : '. Reviens demain pour la prolonger.'}`);
     if (!o.goalBefore && o.goalAfter) msgs.push('🎯 Objectif du jour atteint !');
@@ -1011,9 +1082,12 @@
       actions = o.passed
         ? `<button class="btn" data-act="level-start" data-lv="${o.testLevel}">Commencer le niveau ${LEVELS[o.testLevel].name}</button>` + home
         : `<button class="btn" data-act="home">Retour à l'accueil</button><button class="btn ghost" data-act="test" data-lv="${o.testLevel}">Réessayer le test</button>`;
-    } else if (dueIds().length) {
+    } else if (reviewLeft() && dueIds().length) {
       actions = `<button class="btn" data-act="home">Retour à l'accueil</button><button class="btn ghost" data-act="review">Encore une révision</button>`;
-    } else actions = `<button class="btn" data-act="home">Retour à l'accueil</button>`;
+    } else {
+      if (!reviewLeft()) msgs.push("✅ Révisions du jour terminées. La suite demain !");
+      actions = `<button class="btn" data-act="home">Retour à l'accueil</button>`;
+    }
     app.innerHTML = `<div class="result">
       <div class="em" aria-hidden="true">${em}</div>
       <h1>${title}</h1><p class="sub">${sub}</p>
@@ -1106,7 +1180,7 @@
       check: () => {
         const given = ans.map(i => byI(i).w).join(' ');
         const r = checkText(given, it, false);
-        return { ok: r.ok, given, alt: r.alt, correct: it.en, meaning: listen ? it.fr : null, sayAfter: listen ? null : it.en };
+        return { ok: r.ok, given, alt: r.alt, correct: it.en, meaning: listen ? it.fr : null, note: it.note, sayAfter: listen ? null : it.en };
       },
       reveal: () => body.querySelectorAll('.tile').forEach(b => { b.disabled = true; })
     };
@@ -1130,7 +1204,7 @@
       ready: () => ta.value.trim().length > 0,
       check: () => {
         const r = checkText(ta.value, it, true);
-        return { ok: r.ok, given: ta.value, typo: r.typo, alt: r.alt, correct: it.en, meaning: listen ? it.fr : null, sayAfter: listen ? null : it.en };
+        return { ok: r.ok, given: ta.value, typo: r.typo, alt: r.alt, correct: it.en, meaning: listen ? it.fr : null, note: it.note, sayAfter: listen ? null : it.en };
       },
       reveal: () => { ta.readOnly = true; ta.blur(); }
     };

@@ -2,15 +2,18 @@
 
 App web (mobile d'abord) pour apprendre l'anglais du niveau A1 au B1, façon jeu.
 
-- 3 niveaux, 32 unités, 128 leçons d'environ 5 minutes.
+- 3 niveaux, 34 unités, 136 leçons d'environ 5 minutes.
   - **A1 Débutant** : se présenter, nombres, famille, restaurant, heure, courses, voyage, directions, loisirs, météo.
-  - **A2 Élémentaire** : pièges du niveau A1, passé, travail, « J'écris aux 3 temps » (phrases à écrire au présent simple, au présent en -ing et au passé simple, sans étiquettes), santé, maison, vêtements, projets, comparaisons, téléphone, invitations, émotions.
+  - **A2 Élémentaire** : pièges du niveau A1, passé, travail, « J'écris aux 3 temps » (phrases à écrire au présent simple, au présent en -ing et au passé simple, sans étiquettes), module « Verbes irréguliers » (2 unités : le passé des 24 verbes les plus courants, avec étiquettes pièges comme *goed* ou *buyed*), santé, maison, vêtements, projets, comparaisons, téléphone, invitations, émotions.
   - **B1 Intermédiaire** : expériences (present perfect), entretien d'embauche, opinions, réclamations, conseils et obligations, conditionnel, imprévus en voyage, bien-être, actualité, relations.
 - La difficulté monte avec le niveau : plus de phrases à écrire soi-même, plus de dictées, plus d'étiquettes pièges.
 - Test d'entrée (20 questions, 80 %) pour débloquer un niveau sans refaire le précédent.
 - Exercices : nouveau mot, QCM, paires, phrase à construire, dictée, écoute, saisie, phrase à trous, prononciation (micro).
+- Dans une leçon de phrases, chaque phrase n'apparaît qu'une seule fois, sous une seule forme ; la fin de leçon reprend des phrases des leçons précédentes.
+- Une erreur revient en fin de séance sous une autre forme (jamais le même exercice), puis en révision à partir du lendemain.
 - Correction tolérante (majuscules, ponctuation, contractions, petites fautes de frappe).
-- Révision des erreurs par répétition espacée, et « Mes points faibles » : les règles de grammaire et les mots les plus ratés, avec une séance dédiée.
+- Révision des erreurs par répétition espacée, par petite dose : 10 éléments par jour (les plus anciennes erreurs d'abord), chacun sous une forme différente de la dernière fois. Une séance bonus reste possible.
+- « Mes points faibles » : les règles de grammaire et les mots les plus ratés, avec une séance dédiée.
 - Journal des erreurs (les 400 dernières réponses fausses) inclus dans l'export de la progression.
 - Pas de vies, pas de pub, pas de notifications.
 - Série de jours (1 jour de repos par semaine), objectif quotidien, XP, rangs, statistiques.

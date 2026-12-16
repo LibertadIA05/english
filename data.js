@@ -2,6 +2,8 @@
 // vocab :     [anglais, français, emoji]
 // sentences : [anglais, français, [autres réponses anglaises acceptées]]
 // blanks :    [phrase avec ___, bonne réponse, [options], traduction, astuce si erreur, point de grammaire]
+// traps :     (facultatif) mots pièges ajoutés aux étiquettes des phrases à construire
+// write :     (facultatif) true = toutes les phrases de l'unité s'écrivent au clavier
 
 window.COURSE_A1 = [
   {
