@@ -18,3 +18,15 @@ App web (mobile d'abord) pour apprendre l'anglais du niveau A1 au B1, façon jeu
 
 Aucune dépendance, aucun build : `index.html`, `styles.css`, `data.js` (A1), `data-a2.js`, `data-b1.js`, `app.js`, `sw.js`.
 Pour l'essayer en local : `python3 -m http.server` puis ouvrir http://localhost:8000.
+
+## Atelier : modifier l'app depuis l'iPhone
+
+`atelier.html` permet de modifier l'app en discutant avec Claude (Opus 5.5, effort élevé) :
+
+1. On décrit le changement, avec une capture d'écran si besoin.
+2. Claude prépare les modifications, puis on les relit (résumé et changements ligne par ligne).
+3. « Publier » les enregistre sur `main` après une vérification de syntaxe. Elles sont en ligne en 1 à 2 minutes. Le menu permet d'« Annuler la dernière modification publiée ».
+
+- Il faut une clé API Claude et un jeton GitHub *fine-grained* limité à ce dépôt (Contents : Read and write). Les deux sont chiffrés sur l'appareil avec un code de 4 à 6 chiffres.
+- Le coût de chaque demande est affiché. Le plafond de dépense mensuel se règle dans la console Anthropic.
+- Fichiers : `atelier.html`, `atelier.js`, `atelier.webmanifest`, `icons/atelier*`, `vendor/anthropic-sdk.mjs` (SDK officiel d'Anthropic, utilisé seulement par l'atelier et jamais mis en cache hors ligne).

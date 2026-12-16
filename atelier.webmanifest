@@ -1,0 +1,18 @@
+{
+  "id": "atelier",
+  "name": "Atelier · Tea Time",
+  "short_name": "Atelier",
+  "description": "Modifier Tea Time en discutant avec Claude.",
+  "lang": "fr",
+  "start_url": "./atelier.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8F1",
+  "theme_color": "#2B2118",
+  "icons": [
+    { "src": "icons/atelier-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icons/atelier-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/atelier.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
